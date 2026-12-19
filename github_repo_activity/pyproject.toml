@@ -1,0 +1,28 @@
+[project]
+name = "github-repo-activity"
+version = "0.1.0"
+description = "Flyte workflow reporting the commit activity of a GitHub repository"
+requires-python = ">=3.11"
+dependencies = ["flyte>=2.12"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+default-groups = ["github", "report", "dev"]
+
+[tool.uv.build-backend]
+module-name = ["github_repo_commit_history", "data_processing"]
+
+[dependency-groups]
+report = ["jinja2>=3.1"]
+github = ["httpx>=0.27", { include-group = "report" }]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
