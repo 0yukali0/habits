@@ -1,0 +1,70 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flyte
+  namespace: flyte
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: flyte-auth@file
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /flyteidl2.
+        pathType: Prefix
+        backend:
+          service:
+            name: flyte-binary-http
+            port:
+              number: 8090
+      - path: /v2
+        pathType: Prefix
+        backend:
+          service:
+            name: flyte-binary-console
+            port:
+              number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flyte-public
+  namespace: flyte
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /healthz
+        pathType: Exact
+        backend: &api
+          service:
+            name: flyte-binary-http
+            port:
+              number: 8090
+      - path: /readyz
+        pathType: Exact
+        backend: *api
+      - path: /.well-known/oauth-authorization-server
+        pathType: Exact
+        backend: *api
+      - path: /flyteidl2.auth.AuthMetadataService
+        pathType: Prefix
+        backend: *api
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flyte-root-redirect
+  namespace: flyte
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: root-to-console@file
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /
+        pathType: Exact
+        backend:
+          service:
+            name: flyte-binary-console
+            port:
+              number: 80
