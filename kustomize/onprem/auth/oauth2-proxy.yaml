@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: oauth2-proxy
+  namespace: auth
+spec:
+  selector:
+    app: oauth2-proxy
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oauth2-proxy
+  namespace: auth
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oauth2-proxy
+  template:
+    metadata:
+      labels:
+        app: oauth2-proxy
+    spec:
+      containers:
+      - name: oauth2-proxy
+        image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+        args:
+        - --http-address=0.0.0.0:4180
+        - --provider=oidc
+        - --client-id=oauth2-proxy
+        - --oidc-issuer-url=https://localhost:30003/dex
+        - --skip-oidc-discovery
+        - --login-url=https://localhost:30003/dex/auth
+        - --redeem-url=http://dex.auth.svc.cluster.local:5556/dex/token
+        - --oidc-jwks-url=http://dex.auth.svc.cluster.local:5556/dex/keys
+        - --scope=openid profile email offline_access
+        - --code-challenge-method=S256
+        - --redirect-url=https://localhost:30003/oauth2/callback
+        - --whitelist-domain=localhost:30003
+        - --email-domain=*
+        - --skip-jwt-bearer-tokens
+        - --oidc-extra-audience=flytectl
+        - --upstream=static://202
+        - --reverse-proxy
+        - --set-xauthrequest
+        - --skip-provider-button
+        - --approval-prompt=auto
+        - --cookie-name=_flyte_oauth2
+        - --cookie-secure=true
+        - --cookie-refresh=1h
+        envFrom:
+        - secretRef:
+            name: oauth2-proxy-env
+        ports:
+        - name: http
+          containerPort: 4180
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: http

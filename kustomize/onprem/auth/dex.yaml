@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dex
+  namespace: auth
+data:
+  config.yaml: |
+    issuer: https://localhost:30003/dex
+    storage:
+      type: memory
+    web:
+      http: 0.0.0.0:5556
+    telemetry:
+      http: 0.0.0.0:5558
+    oauth2:
+      skipApprovalScreen: true
+    staticClients:
+    - id: oauth2-proxy
+      name: Flyte Console
+      secretEnv: OAUTH2_PROXY_CLIENT_SECRET
+      redirectURIs:
+      - https://localhost:30003/oauth2/callback
+    - id: flytectl
+      name: Flyte CLI
+      public: true
+      redirectURIs:
+      - http://localhost:53593/callback
+    enablePasswordDB: true
+    staticPasswords:
+    - email: admin@flyte.local
+      username: admin
+      userID: 6f1c8e52-3b0a-4d55-9a0e-2f4b8c7d1e90
+      hashFromEnv: ADMIN_PASSWORD_HASH
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dex
+  namespace: auth
+spec:
+  selector:
+    app: dex
+  ports:
+  - name: http
+    port: 5556
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dex
+  namespace: auth
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dex
+  template:
+    metadata:
+      labels:
+        app: dex
+    spec:
+      containers:
+      - name: dex
+        image: ghcr.io/dexidp/dex:v2.45.1
+        args: [dex, serve, /etc/dex/config.yaml]
+        envFrom:
+        - secretRef:
+            name: dex-env
+        ports:
+        - name: http
+          containerPort: 5556
+        - name: telemetry
+          containerPort: 5558
+        readinessProbe:
+          httpGet:
+            path: /healthz/ready
+            port: telemetry
+        livenessProbe:
+          httpGet:
+            path: /healthz/live
+            port: telemetry
+        volumeMounts:
+        - name: config
+          mountPath: /etc/dex
+      volumes:
+      - name: config
+        configMap:
+          name: dex

@@ -1,0 +1,43 @@
+service:
+  type: NodePort
+ports:
+  web:
+    nodePort: 30080
+    http:
+      middlewares: [http-to-https@file]
+    transport: &transport
+      respondingTimeouts:
+        readTimeout: 0
+  websecure:
+    nodePort: 30003
+    transport: *transport
+volumes:
+- name: traefik-cert
+  mountPath: /certs
+  type: secret
+providers:
+  kubernetesCRD:
+    enabled: false
+  file:
+    enabled: true
+    content: |
+      tls:
+        stores:
+          default:
+            defaultCertificate:
+              certFile: /certs/tls.crt
+              keyFile: /certs/tls.key
+      http:
+        middlewares:
+          http-to-https:
+            redirectRegex:
+              regex: "^http://([^/:]+)(:[0-9]+)?/(.*)"
+              replacement: "https://${1}:30003/${3}"
+          flyte-auth:
+            forwardAuth:
+              address: http://oauth2-proxy.auth.svc.cluster.local/
+              authResponseHeaders: [X-Auth-Request-User, X-Auth-Request-Email]
+          root-to-console:
+            redirectRegex:
+              regex: "^https?://[^/]+/?$"
+              replacement: /v2

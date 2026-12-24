@@ -1,0 +1,3 @@
+charts/
+traefik/certs/
+auth/secrets/
