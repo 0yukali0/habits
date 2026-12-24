@@ -44,6 +44,18 @@ configuration:
         accessKey: rustfs
         secretKey: rustfsstorage
   inline:
+    internalApps:
+      enabled: true
+      baseDomain: apps.localhost
+      scheme: https
+      ingressAppsPort: 30081
+      defaultEnvVars:
+      - FLYTE_AWS_ENDPOINT: http://rustfs-svc.flyte:9000
+      - FLYTE_AWS_ACCESS_KEY_ID: rustfs
+      - FLYTE_AWS_SECRET_ACCESS_KEY: rustfsstorage
+      - _U_EP_OVERRIDE: flyte-binary-http.flyte:8090
+      - _U_INSECURE: "true"
+      - _U_USE_ACTIONS: "1"
     task_resources:
       defaults:
         cpu: 500m

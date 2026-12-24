@@ -1,0 +1,135 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+helmCharts:
+- name: knative-serving
+  repo: https://deeploy-knative-serving-charts.storage.googleapis.com/
+  version: 1.18.3
+  releaseName: knative-serving
+  namespace: knative-serving
+  includeCRDs: true
+resources:
+- https://raw.githubusercontent.com/flyteorg/flyte/v2.0.60/docker/devbox-bundled/kustomize/net-kourier.yaml
+- ingress.yaml
+patches:
+- patch: |-
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: config-network
+      namespace: knative-serving
+    data:
+      ingress-class: kourier.ingress.networking.knative.dev
+      domain-template: '{{.Name}}.{{.Domain}}'
+- patch: |-
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: config-domain
+      namespace: knative-serving
+    data:
+      apps.localhost: ''
+- patch: |-
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: config-deployment
+      namespace: knative-serving
+    data:
+      registries-skipping-tag-resolving: localhost:30000,kind-registry:5000
+      allow-http-registry: 'true'
+- patch: |-
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: config-features
+      namespace: knative-serving
+    data:
+      kubernetes.podspec-persistent-volume-claim: enabled
+- patch: |-
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: config-autoscaler
+      namespace: knative-serving
+    data:
+      allow-zero-initial-scale: 'true'
+- patch: |-
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata:
+      name: knative-serving-istio
+    $patch: delete
+- patch: |-
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: net-istio-webhook
+      namespace: knative-serving
+    $patch: delete
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: net-istio-webhook
+      namespace: knative-serving
+    $patch: delete
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: net-istio-controller
+      namespace: knative-serving
+    $patch: delete
+- patch: |-
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: config-istio
+      namespace: knative-serving
+    data:
+      local-gateway.knative-serving.knative-local-gateway: kourier-internal.kourier-system.svc.cluster.local
+- patch: |-
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: knative-local-gateway
+      namespace: istio-system
+    $patch: delete
+- patch: |-
+    apiVersion: networking.istio.io/v1beta1
+    kind: Gateway
+    metadata:
+      name: knative-local-gateway
+      namespace: knative-serving
+    $patch: delete
+- patch: |-
+    apiVersion: networking.istio.io/v1beta1
+    kind: Gateway
+    metadata:
+      name: knative-ingress-gateway
+      namespace: knative-serving
+    $patch: delete
+- patch: |-
+    apiVersion: security.istio.io/v1beta1
+    kind: PeerAuthentication
+    metadata:
+      name: net-istio-webhook
+      namespace: knative-serving
+    $patch: delete
+- patch: |-
+    apiVersion: security.istio.io/v1beta1
+    kind: PeerAuthentication
+    metadata:
+      name: webhook
+      namespace: knative-serving
+    $patch: delete
+- target:
+    kind: Service
+    name: kourier
+    namespace: kourier-system
+  patch: |-
+    - op: replace
+      path: /spec/type
+      value: ClusterIP
+    - op: remove
+      path: /spec/ports/0/nodePort

@@ -18,3 +18,4 @@
   - `storage/`: PostgreSQL, RustFS (S3) and image registry
   - `traefik/`: HTTPS on localhost with a self-signed certificate
   - `auth/`: Dex login for the console, CLI and SDK
+  - `knative/`: Knative Serving with Kourier for Flyte apps, served at https://<app>.apps.localhost:30081

@@ -8,10 +8,17 @@ build:
 
 .PHONY: apply
 apply: secrets
-	set -o pipefail; kustomize build --enable-helm . | $(KUBECTL) apply --server-side -f -
+	@out=$$(mktemp); trap 'rm -f $$out' EXIT; set -e; \
+	kustomize build --enable-helm . > $$out; \
+	if ! $(KUBECTL) apply --server-side -f $$out; then \
+	  $(KUBECTL) wait --for=condition=Established crd --all --timeout=120s; \
+	  $(KUBECTL) apply --server-side -f $$out; \
+	fi
 	$(KUBECTL) -n flyte-operators wait --for=condition=Available deployment --all --timeout=600s
 	$(KUBECTL) -n traefik wait --for=condition=Available deployment --all --timeout=600s
 	$(KUBECTL) -n auth wait --for=condition=Available deployment --all --timeout=600s
+	$(KUBECTL) -n knative-serving wait --for=condition=Available deployment --all --timeout=600s
+	$(KUBECTL) -n kourier-system wait --for=condition=Available deployment --all --timeout=600s
 	$(KUBECTL) -n flyte wait --for=condition=Available deployment --all --timeout=600s
 
 .PHONY: secrets
