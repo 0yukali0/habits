@@ -21,3 +21,17 @@ argocd:
 .PHONY: argocd-ui
 argocd-ui:
 	$(MAKE) -C kustomize/argocd ui CONTEXT=$(CONTEXT)
+
+.PHONY: bridge
+bridge:
+	$(MAKE) -C kustomize/onprem bridge
+
+.PHONY: bridge-stop
+bridge-stop:
+	$(MAKE) -C kustomize/onprem bridge-stop
+
+.PHONY: clean
+clean: bridge-stop
+	$(MAKE) -C kustomize/argocd delete-app CONTEXT=$(CONTEXT)
+	$(MAKE) -C kustomize/onprem delete CONTEXT=$(CONTEXT)
+	$(MAKE) -C kustomize/argocd delete CONTEXT=$(CONTEXT)

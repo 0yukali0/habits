@@ -6,6 +6,8 @@
 - `make deploy`: deploy Flyte and the Ray, Dask and Spark operators to the cluster
 - `make argocd`: install Argo CD and let it sync `kustomize/onprem` from GitHub `main`
 - `make argocd-ui`: port-forward the Argo CD UI to https://localhost:8080 and print the admin password
+- `make bridge` / `make bridge-stop`: start or stop the Apple Silicon bridge on this Mac, for tasks and apps with `gpu="AppleSilicon"`
+- `make clean`: stop the bridge and delete everything `make deploy` and `make argocd` applied, including stored data
 - `make lint`: lint `github_repo_activity`
 
 ## Directories

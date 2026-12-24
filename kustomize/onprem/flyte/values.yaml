@@ -25,6 +25,7 @@ console:
   - name: LOGOUT_CLEAR_COOKIES
     value: ""
 configuration:
+  inlineSecretRef: flyte-apple-silicon
   co-pilot:
     image:
       repository: ghcr.io/flyteorg/flyte-binary-v2

@@ -10,3 +10,4 @@ helmCharts:
   valuesFile: values.yaml
 resources:
 - ingress.yaml
+- local-api.yaml
