@@ -4,11 +4,14 @@
 
 - `make cluster`: install k3s in a running Colima instance (start it with `colima start`)
 - `make deploy`: deploy Flyte and the Ray, Dask and Spark operators to the cluster
+- `make argocd`: install Argo CD and let it sync `kustomize/onprem` from GitHub `main`
+- `make argocd-ui`: port-forward the Argo CD UI to https://localhost:8080 and print the admin password
 - `make lint`: lint `github_repo_activity`
 
 ## Directories
 
 - `github_repo_activity/`: Flyte workflow reporting a GitHub repository's commit activity
+- `kustomize/argocd/`: Argo CD and the Application for `kustomize/onprem`
 - `kustomize/onprem/`: manifests for `make deploy`
   - `flyte/`: Flyte and its ingress
   - `operators/`: Ray, Dask and Spark operators

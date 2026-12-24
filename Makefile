@@ -13,3 +13,11 @@ cluster:
 .PHONY: deploy
 deploy:
 	$(MAKE) -C kustomize/onprem apply CONTEXT=$(CONTEXT)
+
+.PHONY: argocd
+argocd:
+	$(MAKE) -C kustomize/argocd apply CONTEXT=$(CONTEXT)
+
+.PHONY: argocd-ui
+argocd-ui:
+	$(MAKE) -C kustomize/argocd ui CONTEXT=$(CONTEXT)

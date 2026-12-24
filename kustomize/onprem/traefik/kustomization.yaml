@@ -7,10 +7,3 @@ helmCharts:
   releaseName: traefik
   namespace: traefik
   valuesFile: values.yaml
-secretGenerator:
-- name: traefik-cert
-  namespace: traefik
-  type: kubernetes.io/tls
-  files:
-  - certs/tls.crt
-  - certs/tls.key
