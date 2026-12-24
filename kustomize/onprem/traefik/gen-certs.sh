@@ -28,7 +28,7 @@ keyUsage = critical,digitalSignature,keyEncipherment
 extendedKeyUsage = serverAuth
 subjectKeyIdentifier = hash
 authorityKeyIdentifier = keyid
-subjectAltName = DNS:localhost,IP:127.0.0.1
+subjectAltName = DNS:localhost,DNS:*.apps.localhost,IP:127.0.0.1
 EOF
 openssl req -new -newkey rsa:2048 -sha256 -nodes -subj "/CN=flyte-onprem" \
   -keyout tls.key -out server.csr

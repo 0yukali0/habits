@@ -2,6 +2,7 @@ service:
   type: NodePort
 ports:
   web:
+    asDefault: true
     nodePort: 30080
     http:
       middlewares: [http-to-https@file]
@@ -9,7 +10,19 @@ ports:
       respondingTimeouts:
         readTimeout: 0
   websecure:
+    asDefault: true
     nodePort: 30003
+    transport: *transport
+  apps:
+    port: 8444
+    exposedPort: 8444
+    expose:
+      default: true
+    protocol: TCP
+    nodePort: 30081
+    http:
+      tls:
+        enabled: true
     transport: *transport
 volumes:
 - name: traefik-cert
