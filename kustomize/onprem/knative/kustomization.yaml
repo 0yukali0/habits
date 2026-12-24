@@ -133,3 +133,24 @@ patches:
       value: ClusterIP
     - op: remove
       path: /spec/ports/0/nodePort
+- patch: |-
+    apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: activator
+      namespace: knative-serving
+    $patch: delete
+- patch: |-
+    apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: webhook
+      namespace: knative-serving
+    $patch: delete
+- patch: |-
+    apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: 3scale-kourier-gateway
+      namespace: kourier-system
+    $patch: delete
