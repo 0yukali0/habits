@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 30s
+scrape_configs:
+- job_name: prometheus
+  static_configs:
+  - targets: [localhost:9090]
+- job_name: smartctl
+  scrape_interval: 60s
+  static_configs:
+  - targets: [host.orb.internal:9633]
+    labels:
+      instance: mac

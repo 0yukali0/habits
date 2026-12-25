@@ -8,12 +8,15 @@
 - `make argocd-ui`: port-forward the Argo CD UI to https://localhost:8080 and print the admin password
 - `make bridge` / `make bridge-stop`: start or stop the Apple Silicon bridge on this Mac, for tasks and apps with `gpu="AppleSilicon"`
 - `make clean`: stop the bridge and delete everything `make deploy` and `make argocd` applied, including stored data
+- `make monitoring`: run smartctl_exporter on this Mac and deploy Prometheus and Grafana to the `orbstack` context (`MONITOR_CONTEXT`); the SMART dashboard is at http://localhost:30300
+- `make monitoring-clean`: stop smartctl_exporter and delete everything `make monitoring` applied, including stored metrics
 - `make lint`: lint `github_repo_activity`
 
 ## Directories
 
 - `github_repo_activity/`: Flyte workflow reporting a GitHub repository's commit activity
 - `kustomize/argocd/`: Argo CD and the Application for `kustomize/onprem`
+- `kustomize/monitor/`: Prometheus, Grafana and the SMART dashboard for this Mac's SSD, for `make monitoring`
 - `kustomize/onprem/`: manifests for `make deploy`
   - `flyte/`: Flyte and its ingress
   - `operators/`: Ray, Dask and Spark operators
