@@ -28,7 +28,6 @@ $(EXPORTER):
 	  && curl -fsSL https://github.com/prometheus-community/smartctl_exporter/releases/download/v$(EXPORTER_VERSION)/sha256sums.txt | grep ' $(EXPORTER_PKG).tar.gz$$' | shasum -a 256 -c \
 	  && tar xzf $(EXPORTER_PKG).tar.gz && rm $(EXPORTER_PKG).tar.gz
 
-# smartctl_exporter runs on the Mac, listening on 127.0.0.1; pods reach it at host.orb.internal.
 .PHONY: exporter
 exporter: $(EXPORTER)
 	@if [ -f $(PID) ] && kill -0 $$(cat $(PID)) 2>/dev/null; then echo "smartctl_exporter already running (pid $$(cat $(PID)))"; exit 0; fi; \
