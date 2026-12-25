@@ -27,10 +27,10 @@ spec:
       - name: grafana
         image: grafana/grafana:13.4.1
         env:
-        - name: GF_AUTH_ANONYMOUS_ENABLED
-          value: "true"
-        - name: GF_AUTH_ANONYMOUS_ORG_ROLE
-          value: Viewer
+        - name: GF_SECURITY_ADMIN_USER
+          value: admin
+        - name: GF_SECURITY_ADMIN_PASSWORD
+          value: admin
         - name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH
           value: /var/lib/grafana/dashboards/smart.json
         ports:

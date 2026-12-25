@@ -18,7 +18,7 @@ build:
 apply: exporter
 	set -o pipefail; kustomize build . | $(KUBECTL) apply --server-side -f -
 	$(KUBECTL) -n monitoring wait --for=condition=Available deployment --all --timeout=300s
-	@echo "Grafana:    http://localhost:30300 (SMART dashboard; admin / admin to edit)"
+	@echo "Grafana:    http://localhost:30300 admin / admin"
 	@echo "Prometheus: http://localhost:30091"
 
 $(EXPORTER):
