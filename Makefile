@@ -1,5 +1,6 @@
 PROFILE ?= default
 CONTEXT := $(if $(filter default,$(PROFILE)),colima,colima-$(PROFILE))
+MONITOR_CONTEXT ?= orbstack
 
 .PHONY: lint
 lint:
@@ -35,3 +36,11 @@ clean: bridge-stop
 	$(MAKE) -C kustomize/argocd delete-app CONTEXT=$(CONTEXT)
 	$(MAKE) -C kustomize/onprem delete CONTEXT=$(CONTEXT)
 	$(MAKE) -C kustomize/argocd delete CONTEXT=$(CONTEXT)
+
+.PHONY: monitoring
+monitoring:
+	$(MAKE) -C kustomize/monitor apply CONTEXT=$(MONITOR_CONTEXT)
+
+.PHONY: monitoring-clean
+monitoring-clean:
+	$(MAKE) -C kustomize/monitor delete CONTEXT=$(MONITOR_CONTEXT)
