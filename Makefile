@@ -4,6 +4,7 @@ CONTEXT := $(if $(filter default,$(PROFILE)),colima,colima-$(PROFILE))
 .PHONY: lint
 lint:
 	$(MAKE) -C github_repo_activity lint
+	$(MAKE) -C zap_scan lint
 
 .PHONY: cluster
 cluster:

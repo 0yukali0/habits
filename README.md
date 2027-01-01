@@ -8,11 +8,12 @@
 - `make argocd-ui`: port-forward the Argo CD UI to https://localhost:8080 and print the admin password
 - `make bridge` / `make bridge-stop`: start or stop the Apple Silicon bridge on this Mac, for tasks and apps with `gpu="AppleSilicon"`
 - `make clean`: stop the bridge and delete everything `make deploy` and `make argocd` applied, including stored data
-- `make lint`: lint `github_repo_activity`
+- `make lint`: lint `github_repo_activity` and `zap_scan`
 
 ## Directories
 
 - `github_repo_activity/`: Flyte workflow reporting a GitHub repository's commit activity
+- `zap_scan/`: Flyte workflow scanning a web app, such as a Flyte app, with OWASP ZAP
 - `kustomize/argocd/`: Argo CD and the Application for `kustomize/onprem`
 - `kustomize/onprem/`: manifests for `make deploy`
   - `flyte/`: Flyte and its ingress
