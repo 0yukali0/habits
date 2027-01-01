@@ -5,6 +5,7 @@ MONITOR_CONTEXT ?= orbstack
 .PHONY: lint
 lint:
 	$(MAKE) -C github_repo_activity lint
+	$(MAKE) -C zap_scan lint
 
 .PHONY: cluster
 cluster:
