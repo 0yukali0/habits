@@ -125,7 +125,6 @@ def generate_keys() -> dict[str, str]:
 
 
 def cloud_init(name: str, keys: dict[str, str]) -> str:
-    """Cloud-init user data; JSON is valid YAML."""
     return "#cloud-config\n" + json.dumps(
         {
             "hostname": name,
@@ -141,14 +140,11 @@ def cloud_init(name: str, keys: dict[str, str]) -> str:
 
 
 def script(body: str, **env: str) -> str:
-    """A bash script failing on the first error, with `env` exported to it."""
     exports = "".join(f"export {key}={shlex.quote(value)}\n" for key, value in env.items())
     return f"set -euo pipefail\n{exports}{body}"
 
 
 class Cluster:
-    """Objects of the VM namespace; `ensure_*` create what is missing and keep what exists."""
-
     def __init__(self) -> None:
         config.load_incluster_config()
         self.core = client.CoreV1Api()
@@ -213,7 +209,6 @@ class Cluster:
 
 
 def owned(manifest: dict, owner: dict) -> dict:
-    """`manifest` garbage-collected together with the VirtualMachine `owner`."""
     reference = {
         "apiVersion": "kubevirt.io/v1",
         "kind": "VirtualMachine",
@@ -224,7 +219,6 @@ def owned(manifest: dict, owner: dict) -> dict:
 
 
 async def connect(vm: Vm) -> asyncssh.SSHClientConnection:
-    """SSH to the VM with the keys of its access Secret."""
     keys = await asyncio.to_thread(Cluster().get_secret, f"{vm.name}-access")
     if keys is None:
         raise RuntimeError(f"Secret {vm.namespace}/{vm.name}-access does not exist")
@@ -240,7 +234,6 @@ async def connect(vm: Vm) -> asyncssh.SSHClientConnection:
 
 
 async def run(conn: asyncssh.SSHClientConnection, title: str, body: str, timeout: float) -> str:
-    """Run a bash script as root on the VM, streaming its output to the task log."""
     print(f"==> {title}", flush=True)
     lines: list[str] = []
     async with asyncio.timeout(timeout):
@@ -260,7 +253,6 @@ async def run(conn: asyncssh.SSHClientConnection, title: str, body: str, timeout
 
 
 async def write_file(conn: asyncssh.SSHClientConnection, path: str, content: str) -> None:
-    """Write a root-owned file readable only by root."""
     target = shlex.quote(path)
     command = f"install -D -m 0600 /dev/stdin {target}"
     await conn.run(f"sudo {command}", input=content, check=True)

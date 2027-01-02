@@ -7,7 +7,6 @@ from vm.common import Vm
 
 
 def normalize_url(url: str) -> str:
-    """Turn a GitHub page of a file or directory into a URL the VM can fetch."""
     url = url.strip()
     page = re.fullmatch(r"https://github\.com/([^/]+/[^/]+)/(blob|tree)/([^/]+)/([^?#]+)", url)
     if not page:
@@ -25,10 +24,6 @@ def check_url(name: str, url: str, schemes: tuple[str, ...] = ("http", "https"))
 
 
 def parse_chart(url: str) -> tuple[str, str, str]:
-    """Return (git repository, chart, git ref); a packaged or OCI chart has no repository.
-
-    A chart in git is `https://<repository>//<directory>?ref=<branch, tag or commit>`.
-    """
     parts = urlsplit(url)
     repo, separator, path = parts.path.partition("//")
     if parts.scheme == "oci" or not separator:

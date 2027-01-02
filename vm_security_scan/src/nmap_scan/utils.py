@@ -12,7 +12,6 @@ from report import table
 
 
 def nmap_command(host: str, output: str) -> list[str]:
-    """Scan every TCP port of `host`, detect services and run nmap's safe default scripts."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]*", host):
         raise ValueError(f"Expected a host name or IPv4 address, got {host!r}")
     return [
@@ -23,7 +22,6 @@ def nmap_command(host: str, output: str) -> list[str]:
 
 
 def parse_nmap(xml: str) -> list[Port]:
-    """Open ports of an nmap XML report."""
     host = ElementTree.fromstring(xml).find("host")
     if host is None or host.get("timedout") == "true":
         raise RuntimeError("nmap did not finish scanning the host, see the task log")
@@ -51,7 +49,6 @@ def parse_nmap(xml: str) -> list[Port]:
 
 
 def web_urls(host: str, ports: list[Port]) -> list[str]:
-    """URLs of the web services on `ports`, without those of SSH, k3s and Swarm themselves."""
     return [
         f"{'https' if port.tls or port.service.startswith('https') else 'http'}://{host}:{port.number}/"
         for port in ports

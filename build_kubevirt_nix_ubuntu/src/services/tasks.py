@@ -24,7 +24,6 @@ async def deploy_services(
     docker_compose_yaml_url: str,
     docker_swarm_url: str,
 ) -> Services:
-    """Deploy the service behind each given URL to the VM and report what is running."""
     services = Services()
     async with await connect(vm) as conn:
         if helm_url:

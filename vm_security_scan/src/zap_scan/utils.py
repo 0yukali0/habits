@@ -7,7 +7,6 @@ from zap_scan.common import RISKS, Alert, WebScan
 
 
 def build_plan(url: str, minutes: int, report_dir: str) -> dict:
-    """ZAP Automation Framework plan: spider, passive scan and a JSON report."""
     parts = urlsplit(url)
     origin = f"{parts.scheme}://{parts.netloc}"
     return {
@@ -33,13 +32,11 @@ def build_plan(url: str, minutes: int, report_dir: str) -> dict:
 
 
 def plain_text(value: str) -> str:
-    """ZAP descriptions are HTML fragments; keep their text, one paragraph per line."""
     text = re.sub(r"</p>\s*<p>", "\n", value or "")
     return html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
 
 
 def parse_alerts(report: dict, url: str) -> list[Alert]:
-    """Alerts of the site of `url` in a ZAP traditional-json report, highest risk first."""
     parts = urlsplit(url)
     alerts = [
         Alert(

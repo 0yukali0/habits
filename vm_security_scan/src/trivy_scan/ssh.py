@@ -9,7 +9,6 @@ from trivy_scan.common import SSH_USER, VM_NAMESPACE
 
 
 def read_access(name: str) -> dict[str, str]:
-    """The SSH keys `build_kubevirt_nix_ubuntu` made for the VM `name`."""
     config.load_incluster_config()
     secret = client.CoreV1Api().read_namespaced_secret(f"{name}-access", VM_NAMESPACE)
     return {key: base64.b64decode(value).decode() for key, value in secret.data.items()}
@@ -31,7 +30,6 @@ async def connect(name: str, host: str) -> asyncssh.SSHClientConnection:
 async def run_script(
     conn: asyncssh.SSHClientConnection, body: str, timeout: float, **env: str
 ) -> None:
-    """Run a bash script as root on the VM, streaming its output to the task log."""
     exports = "".join(f"export {key}={shlex.quote(value)}\n" for key, value in env.items())
     async with asyncio.timeout(timeout):
         async with conn.create_process(

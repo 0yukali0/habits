@@ -38,12 +38,6 @@ async def vm_security_scan(
     disk: str = "40Gi",
     zap_minutes: int = 5,
 ) -> SecurityScan:
-    """Build a VM with its services, then scan them with nmap, OWASP ZAP and Trivy.
-
-    The VM inputs are those of `build_kubevirt_nix_ubuntu`. nmap scans every TCP port of the VM
-    and ZAP passively each web service nmap finds, one at a time. Trivy then lists the
-    CVEs of the installed Ubuntu packages.
-    """
     vm, _ = await build_vm(
         name=name,
         ubuntu=ubuntu,

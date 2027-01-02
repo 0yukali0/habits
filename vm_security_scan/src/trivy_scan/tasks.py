@@ -10,10 +10,6 @@ SCAN_TIMEOUT = 60 * 60
 
 @trivy_env.task(report=True)
 async def scan_cves(name: str, host: str) -> CveScan:
-    """Find the CVEs of the Ubuntu packages installed on the VM `name` with Trivy.
-
-    Trivy runs in the VM and is removed afterwards.
-    """
     async with await connect(name, host) as conn:
         await run_script(
             conn,

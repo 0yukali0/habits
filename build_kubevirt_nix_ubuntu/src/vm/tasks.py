@@ -47,10 +47,6 @@ INSTALL_TIMEOUT = 60 * 60
 
 @vm_env.task
 async def create_vm(name: str, ubuntu: str, cpu: int, memory: str, disk: str) -> Vm:
-    """Create the VM, its keys and its Service, then wait until it accepts SSH.
-
-    A VM that already exists is reused as it is.
-    """
     arch = ARCHITECTURES[platform.machine()]
     cluster = Cluster()
     owner = cluster.ensure_vm(vm_manifest(name, ubuntu, arch, cpu, memory, disk))
@@ -87,10 +83,6 @@ async def create_vm(name: str, ubuntu: str, cpu: int, memory: str, disk: str) ->
 async def provision_vm(
     vm: Vm, packages_nix: str, nixpkgs: str, k3s: bool, helm: bool, docker: bool, swarm: bool
 ) -> str:
-    """Install the Nix packages and the requested runtimes; return the versions.
-
-    The kubeconfig of k3s is added to the VM's access Secret.
-    """
     kubeconfig = ""
     async with await connect(vm) as conn:
         body = script(WAIT_NETWORK, URL=f"https://channels.nixos.org/{nixpkgs}")

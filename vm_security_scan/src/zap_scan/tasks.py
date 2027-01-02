@@ -11,7 +11,6 @@ from zap_scan.utils import build_plan, parse_alerts, render_web
 
 @zap_env.task(report=True)
 async def scan_web(url: str, minutes: int) -> WebScan:
-    """Spider the web service at `url` and passively scan its responses with OWASP ZAP."""
     if minutes < 1:
         raise ValueError(f"minutes must be at least 1, got {minutes}")
     with tempfile.TemporaryDirectory() as tmp:

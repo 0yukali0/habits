@@ -7,10 +7,6 @@ from trivy_scan.common import SEVERITIES, TRIVY_VERSION, CveScan, Vulnerability
 
 
 def parse_report(text: str) -> CveScan:
-    """The first line is the scanned system and every other line a CVE of a package, as JSON.
-
-    A CVE in several packages built from one source, such as the kernel, counts once.
-    """
     if not text.strip():
         raise RuntimeError("Trivy did not recognize the VM's operating system")
     os, *lines = map(json.loads, text.splitlines())

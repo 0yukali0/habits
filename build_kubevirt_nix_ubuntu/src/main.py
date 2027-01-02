@@ -29,13 +29,6 @@ async def build_kubevirt_nix_ubuntu(
     memory: str = "8Gi",
     disk: str = "40Gi",
 ) -> tuple[Vm, Services]:
-    """Create an Ubuntu VM on KubeVirt with Nix packages and deploy services to it.
-
-    `helm_url` or `kustomize_url` sets up k3s, `docker_compose_yaml_url` sets up Docker and
-    `docker_swarm_url` sets up Docker and Swarm; without them only the Nix packages are
-    installed. `packages_nix` is a Nix function from `pkgs` to the packages to install, e.g.
-    `pkgs: with pkgs; [ ripgrep jq ]`.
-    """
     validate(name, ubuntu, nixpkgs)
     helm_url = normalize_url(helm_url)
     kustomize_url = normalize_url(kustomize_url)

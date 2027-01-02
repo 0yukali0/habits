@@ -10,7 +10,6 @@ from nmap_scan.utils import nmap_command, parse_nmap, render_ports
 
 @nmap_env.task(report=True)
 async def scan_ports(host: str) -> list[Port]:
-    """Find the open TCP ports of `host` and the services behind them with nmap."""
     with tempfile.TemporaryDirectory() as tmp:
         output = pathlib.Path(tmp) / "nmap.xml"
         process = await asyncio.create_subprocess_exec(*nmap_command(host, str(output)))
