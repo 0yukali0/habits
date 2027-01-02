@@ -1,0 +1,27 @@
+[project]
+name = "build-kubevirt-nix-ubuntu"
+version = "0.1.0"
+description = "Flyte workflow creating an Ubuntu VM on KubeVirt with Nix packages, Docker and k3s"
+requires-python = ">=3.11"
+dependencies = ["flyte>=2.17"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+default-groups = ["vm", "dev"]
+
+[tool.uv.build-backend]
+module-name = ["vm", "services"]
+
+[dependency-groups]
+vm = ["asyncssh>=2.18", "kubernetes>=31"]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100

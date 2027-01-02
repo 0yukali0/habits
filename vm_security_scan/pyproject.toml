@@ -1,0 +1,27 @@
+[project]
+name = "vm-security-scan"
+version = "0.1.0"
+description = "Flyte workflow building a VM with its services and scanning them with nmap, OWASP ZAP and Trivy"
+requires-python = ">=3.11"
+dependencies = ["flyte>=2.17"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+default-groups = ["trivy", "dev"]
+
+[tool.uv.build-backend]
+module-name = ["nmap_scan", "zap_scan", "trivy_scan"]
+
+[dependency-groups]
+trivy = ["asyncssh>=2.18", "kubernetes>=31"]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100

@@ -4,7 +4,9 @@ MONITOR_CONTEXT ?= orbstack
 
 .PHONY: lint
 lint:
+	$(MAKE) -C build_kubevirt_nix_ubuntu lint
 	$(MAKE) -C github_repo_activity lint
+	$(MAKE) -C vm_security_scan lint
 	$(MAKE) -C zap_scan lint
 
 .PHONY: cluster
@@ -45,3 +47,15 @@ monitoring:
 .PHONY: monitoring-clean
 monitoring-clean:
 	$(MAKE) -C kustomize/monitor delete CONTEXT=$(MONITOR_CONTEXT)
+
+.PHONY: kubevirt
+kubevirt:
+	$(MAKE) -C kustomize/kubevirt apply CONTEXT=$(CONTEXT)
+
+.PHONY: kubevirt-ui
+kubevirt-ui:
+	$(MAKE) -C kustomize/kubevirt ui CONTEXT=$(CONTEXT)
+
+.PHONY: kubevirt-clean
+kubevirt-clean:
+	$(MAKE) -C kustomize/kubevirt delete CONTEXT=$(CONTEXT)
